@@ -1,26 +1,1663 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>软硬协同与 AI 编程进阶学习中心</title>
-<style>
-  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; padding: 2rem 1rem; background: #0f172a; color: #e2e8f0; }
-  main { max-width: 720px; margin: 0 auto; }
-  h1 { font-size: 1.6rem; }
-  .stage { background: #1e293b; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; }
-  .stage h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
-  .stage p { margin: 0; color: #94a3b8; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>软硬协同与 AI 编程进阶实验室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            slateBg: '#F8FAFC',
+            brandBlue: '#0F172A',
+            accentTeal: '#0D9488',
+            accentIndigo: '#2563EB'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 自定义滚动条与平滑过渡 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .tab-transition {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
 </head>
-<body>
-<main>
-  <h1>软硬协同与 AI 编程进阶学习中心</h1>
-  <p>四阶段目标追踪、交互式测验及代码笔记，建设中。</p>
-  <section class="stage"><h2>阶段一 · Python 编程基础</h2><p>stage1-python/</p></section>
-  <section class="stage"><h2>阶段二 · AI 工作流与编程进阶</h2><p>stage2-ai-workflow/</p></section>
-  <section class="stage"><h2>阶段三 · ESP32 开发板实战</h2><p>stage3-esp32/</p></section>
-  <section class="stage"><h2>阶段四 · 物联网综合应用</h2><p>stage4-iot/</p></section>
-</main>
+<body class="bg-[#F8FAFC] text-slate-800 font-sans antialiased selection:bg-teal-100 selection:text-teal-900 min-h-screen flex flex-col">
+
+  <!-- 顶部全局状态控制台 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- 品牌标识 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 via-blue-900 to-teal-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">软硬协同与 AI 编程进阶实验室</h1>
+          <p class="hidden sm:block text-xs text-slate-500 truncate">Python · AI 辅助编码 · ESP32 物联网数据采集全栈路径</p>
+        </div>
+      </div>
+
+      <!-- 核心学习指标看板 -->
+      <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+        <!-- 总学习进度 -->
+        <div class="hidden md:flex flex-col w-40">
+          <div class="flex justify-between text-xs font-medium mb-1">
+            <span class="text-slate-500">总体通关进度</span>
+            <span id="global-progress-text" class="text-teal-700 font-semibold">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 实操任务统计 -->
+        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100/80 border border-slate-200/60 text-xs">
+          <span class="text-slate-500">实操任务</span>
+          <span id="global-tasks-count" class="font-bold text-slate-800">0/16</span>
+        </div>
+
+        <!-- 测验平均分徽章 -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200/70 text-xs">
+          <svg class="w-3.5 h-3.5 text-teal-600" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+          <span class="text-teal-800 font-medium hidden sm:inline">测验均分</span>
+          <span id="global-avg-score" class="font-bold text-teal-700">--</span>
+        </div>
+
+        <!-- 快捷 AI 提示词库触发按钮 -->
+        <button onclick="openPromptDrawer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium shadow-xs transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          <span>AI 提示词库</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 移动端总进度条 -->
+    <div class="md:hidden w-full h-1 bg-slate-100">
+      <div id="mobile-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-teal-500 transition-all duration-500" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- 主体容器：左侧导航 + 右侧工作区 -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
+
+    <!-- 左侧阶段导航栏（移动端变为横向可滚动 Tab 栏） -->
+    <aside class="w-full lg:w-72 shrink-0 flex flex-col gap-4">
+      <nav aria-label="学习阶段导航" class="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-xs">
+        <div class="px-3 py-2 hidden lg:flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">学习路线图</span>
+          <span class="text-[11px] text-slate-400">4 周进阶</span>
+        </div>
+        <div id="sidebar-nav" class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+          <!-- 导航项由 JS 动态渲染 -->
+        </div>
+      </nav>
+
+      <!-- 学习数据管理与工具卡片（桌面端显示，移动端折叠到底部） -->
+      <div class="hidden lg:flex flex-col gap-3 bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-700">学习状态持久化</span>
+          <span class="inline-flex items-center gap-1 text-[11px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>已自动同步
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          所有任务勾选、测验成绩、错题集与学习笔记均实时保存在本地浏览器中。
+        </p>
+        <div class="pt-1 flex items-center gap-2">
+          <button onclick="requestResetProgress()" class="w-full py-2 px-3 rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-medium transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            重置全部学习进度
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主内容工作区 -->
+    <main id="main-content" class="flex-1 min-w-0 flex flex-col gap-6">
+      <!-- 动态渲染阶段内容或错题本与速查库 -->
+    </main>
+  </div>
+
+  <!-- 移动端底部重置按钮 -->
+  <footer class="lg:hidden max-w-7xl w-full mx-auto px-4 pb-8 pt-2">
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between gap-4">
+      <div class="text-xs text-slate-500">数据已保存在本地浏览器</div>
+      <button onclick="requestResetProgress()" class="py-1.5 px-3 rounded-lg border border-slate-200 text-rose-600 text-xs font-medium hover:bg-rose-50 transition cursor-pointer">
+        重置学习进度
+      </button>
+    </div>
+  </footer>
+
+  <!-- AI 编程提示词模板库抽屉面板 -->
+  <div id="prompt-drawer-backdrop" onclick="closePromptDrawer()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden transition-opacity opacity-0"></div>
+  <aside id="prompt-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl border-l border-slate-200 z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-slate-900">AI 编程提示词模板库</h2>
+          <p class="text-xs text-slate-500">点击复制按钮，直接粘贴到 Cursor / ChatGPT / Claude 使用</p>
+        </div>
+      </div>
+      <button onclick="closePromptDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer" aria-label="关闭面板">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div id="prompt-drawer-list" class="flex-1 overflow-y-auto p-6 space-y-5">
+      <!-- 提示词卡片由 JS 填充 -->
+    </div>
+  </aside>
+
+  <!-- 自定义确认弹窗（替代 confirm/alert） -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 transform transition-all">
+      <div class="flex items-start gap-3.5">
+        <div id="modal-icon-box" class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="modal-title" class="text-base font-bold text-slate-900">确认操作</h3>
+          <p id="modal-message" class="mt-1.5 text-sm text-slate-600 leading-relaxed">确定要执行此操作吗？</p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition cursor-pointer">
+          取消
+        </button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium shadow-xs transition cursor-pointer">
+          确认重置
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局轻提示 Toast -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 课程体系、实操任务、测验题库与 AI 提示词模板数据定义
+    // =========================================================================
+    const COURSE_STAGES = [
+      {
+        id: 'stage1',
+        shortTitle: '阶段一',
+        title: '编程基础与 Python 数据处理环境',
+        duration: '第 1 周（预计 6~8 小时）',
+        badgeName: 'Python 数据基石徽章',
+        coreGoal: '搭建标准化 Python 开发环境，掌握核心数据结构与异常处理，能够独立编写读取实验 CSV 数据并计算关键统计指标的脚本，建立 Git 版本控制习惯。',
+        references: [
+          { label: '书籍：《Python编程：从入门到实践》第 1~10 章', tag: '核心语法' },
+          { label: '工具：VS Code + Python 官方插件 + Git Bash', tag: '开发环境' },
+          { label: '练习重点：csv 模块、try-except 容错、列表推导式', tag: '实验数据处理' }
+        ],
+        tasks: [
+          {
+            id: 's1_t1',
+            title: '配置 VS Code 与 Python 开发环境',
+            detail: '安装 Python 3.10+ 与 VS Code，配置 Python 解释器路径，成功在终端运行第一个 hello_lab.py 脚本。'
+          },
+          {
+            id: 's1_t2',
+            title: '编写 CSV 实验数据解析与统计脚本',
+            detail: '构造一份包含时间戳、温度、电压的 sensor_log.csv 文件，使用 Python 读取并计算平均值、最大值与异常值过滤。'
+          },
+          {
+            id: 's1_t3',
+            title: '掌握核心数据结构与异常处理',
+            detail: '练习使用列表（List）存储时序采样、字典（Dict）封装单条传感器记录，并用 try-except 捕获文件缺失或格式错误。'
+          },
+          {
+            id: 's1_t4',
+            title: '初始化 Git 仓库并完成首次提交',
+            detail: '在项目目录执行 git init、git add . 与 git commit -m "init"，学会用 git status 和 git diff 查看代码改动。'
+          }
+        ],
+        quizzes: [
+          {
+            id: 's1_q1',
+            type: '单选题',
+            question: '在处理传感器 CSV 数据时，将单次采样记录保存为 record = {"temp": 26.5, "volt": 3.28}。若要安全获取可能不存在的 "humidity" 字段而不引发 KeyError 崩溃，应使用哪种写法？',
+            options: [
+              'A. record["humidity"]',
+              'B. record.get("humidity", None)',
+              'C. record.find("humidity")',
+              'D. record.index("humidity")'
+            ],
+            answer: 1,
+            explanation: '字典的 .get(key, default) 方法在键不存在时会返回指定的默认值（如 None）而不会抛出 KeyError 异常，非常适合处理字段可能残缺的实验数据。',
+            aiTip: '向 AI 提问技巧：“请帮我重构这段解析传感器字典的代码，要求对缺失字段提供安全默认值，并记录缺失告警日志。”'
+          },
+          {
+            id: 's1_q2',
+            type: '代码排错题',
+            question: '运行以下读取实验数据并计算均值的代码时触发了 ValueError，最可能的原因是什么？\n\nvals = []\nwith open("data.csv") as f:\n    for line in f:\n        vals.append(float(line.strip()))',
+            options: [
+              'A. open() 函数默认不能读取 .csv 后缀文件',
+              'B. CSV 文件第一行包含表头文字（如 "temperature"）或存在空行，无法直接转为 float',
+              'C. list.append() 不能在 with 代码块内部调用',
+              'D. float() 函数只能转换整数字符串'
+            ],
+            answer: 1,
+            explanation: 'CSV 文件首行通常是列名表头，或文件末尾有空行。直接 float("temperature") 会导致 ValueError。应跳过首行（next(f)）或结合 try-except ValueError 跳过非数字行。',
+            aiTip: '向 AI 提问技巧：“我的 Python 脚本在读取 CSV 转 float 时报 ValueError，文件前 3 行内容如下：[粘贴前3行]，请帮我写健壮的清洗逻辑。”'
+          },
+          {
+            id: 's1_q3',
+            type: '单选题',
+            question: '在 Python 中，为什么推荐使用 with open("log.txt", "w", encoding="utf-8") as f: 而不是直接 f = open(...)？',
+            options: [
+              'A. with 语句可以自动提高文件读写速度 10 倍',
+              'B. with 上下文管理器能确保即使发生异常，退出代码块时也会自动安全关闭文件句柄',
+              'C. 不使用 with 就无法指定 utf-8 编码',
+              'D. with 语句会自动把文件备份到 GitHub'
+            ],
+            answer: 1,
+            explanation: '硬件数据采集脚本经常需要长时间写入日志。如果中途程序报错退出而未调用 f.close()，缓冲区数据可能丢失或导致文件被占用锁定。with 语句能保证资源自动释放。',
+            aiTip: '向 AI 提问技巧：“请检查我这段持续写入传感器日志的 Python 代码，确保每次写入都安全刷新缓冲区且防止文件句柄泄漏。”'
+          },
+          {
+            id: 's1_q4',
+            type: '单选题',
+            question: '当你在 AI 辅助修改代码前，希望先在本地保存当前可运行的代码快照以便随时回退，标准的 Git 操作顺序是？',
+            options: [
+              'A. git commit -> git init -> git push',
+              'B. git status -> git add . -> git commit -m "保存当前可运行版本"',
+              'C. git clone -> git pull -> git checkout',
+              'D. git reset --hard -> git add .'
+            ],
+            answer: 1,
+            explanation: '先用 git status 确认改动文件，再通过 git add . 将改动加入暂存区，最后用 git commit -m "描述" 生成本地版本快照。如果后续 AI 改坏了代码，可用 git checkout -- . 一键恢复。',
+            aiTip: '向 AI 提问技巧：“我不小心把工作区代码改乱了，请告诉我如何用 Git 查看差异并安全回退到上一次 commit 状态。”'
+          }
+        ]
+      },
+      {
+        id: 'stage2',
+        shortTitle: '阶段二',
+        title: 'AI 辅助编码工作流与调试闭环',
+        duration: '第 2 周（预计 6~8 小时）',
+        badgeName: 'AI 协同架构师徽章',
+        coreGoal: '掌握 Cursor / Copilot 等现代 AI 编程工具的上下文管理技巧，学会编写结构化 Prompt，建立“报错追踪 -> 根因分析 -> 最小化修复 -> 单元测试验证”的高效人机协作闭环。',
+        references: [
+          { label: '工具：Cursor 编辑器 或 VS Code + Cline / Copilot', tag: 'AI IDE' },
+          { label: '指南：GitHub 开源项目 ai-coding-101 提示词规范', tag: '最佳实践' },
+          { label: '核心原则：小步迭代、明确边界、永远先验证再信任', tag: '工程思维' }
+        ],
+        tasks: [
+          {
+            id: 's2_t1',
+            title: '部署 AI 编程开发环境并配置项目规则',
+            detail: '安装 Cursor 或在 VS Code 中配置 AI 编程助手，尝试在项目根目录创建 .cursorrules 或说明文档，约定代码风格与中文注释规范。'
+          },
+          {
+            id: 's2_t2',
+            title: '编写结构化 Prompt 生成数据滤波函数',
+            detail: '使用“角色 + 硬件/数据背景 + 输入输出格式 + 约束条件”模板，让 AI 编写一个移动平均滤波（Moving Average）Python 函数。'
+          },
+          {
+            id: 's2_t3',
+            title: '演练完整 Traceback 报错诊断闭环',
+            detail: '故意在代码中制造索引越界或类型错误，练习复制完整终端堆栈报错（而非只复制最后一行）交给 AI 定位根因并验证修复。'
+          },
+          {
+            id: 's2_t4',
+            title: '让 AI 生成逐行注释与边界单元测试',
+            detail: '找一段复杂的开源数据处理代码，让 AI 添加逐行中文原理解析，并生成包含正常值、空数组、极端异常值的测试脚本。'
+          }
+        ],
+        quizzes: [
+          {
+            id: 's2_q1',
+            type: '单选题',
+            question: '当你运行硬件控制脚本报错时，向 AI 提问最能一次性准确解决问题的做法是？',
+            options: [
+              'A. 只发一句：“我的代码报错了，帮我改一下”',
+              'B. 只截图报错的最后一行文字发给 AI',
+              'C. 提供完整 Traceback 堆栈信息 + 相关代码片段 + 硬件型号/库版本 + 预期行为',
+              'D. 让 AI 从零重写整个项目的所有文件'
+            ],
+            answer: 2,
+            explanation: '完整的 Traceback 包含了错误发生的文件名、精确行号、调用链和异常类型；结合硬件型号和库版本，能帮 AI 迅速排除版本兼容与引脚配置错误。',
+            aiTip: '直接使用本平台右侧【AI 提示词库】中的“报错信息诊断模板”，养成结构化贴报错的习惯。'
+          },
+          {
+            id: 's2_q2',
+            type: '单选题',
+            question: '在使用 AI 编辑器修改已有代码时，如何有效防止 AI “自作主张”删改你已经调试通过的其他正常函数？',
+            options: [
+              'A. 每次都把所有代码删掉让 AI 重新生成',
+              'B. 在提示词中明确限定修改范围（如“仅修改 read_sensor 函数，保持其余函数签名与逻辑不变”），并审查 Diff 差异对比',
+              'C. 永远不要使用版本控制工具',
+              'D. 让 AI 使用尽可能复杂的嵌套语法'
+            ],
+            answer: 1,
+            explanation: '明确作用域约束（Scope Constraint）并在应用更改前检查代码差异（Diff），是控制 AI 幻觉和保护既有稳定功能的核心纪律。',
+            aiTip: '向 AI 提问技巧：“请仅针对第 35~50 行的异常重试逻辑进行优化，不要改动函数参数定义和其他模块。”'
+          },
+          {
+            id: 's2_q3',
+            type: '单选题',
+            question: '以下哪项要素组合构成了一个高质量的硬件/算法代码生成 Prompt？',
+            options: [
+              'A. 客套话 + 催促语气 + 越短越好',
+              'B. 明确角色 + 运行环境与硬件参数 + 输入/输出数据结构 + 边界异常约束',
+              'C. 只描述最终愿望，不说明传感器型号和通信协议',
+              'D. 要求 AI 一次性输出 2000 行不拆分模块的代码'
+            ],
+            answer: 1,
+            explanation: '清晰的环境前提（如 MicroPython v1.22 on ESP32-S3）与输入输出契约，能消除 80% 以上的 API 幻觉（如调用了仅限 CPython 的库）。',
+            aiTip: '向 AI 提问技巧：“你是一位嵌入式 Python 专家。请基于 ESP32 MicroPython 环境，编写读取 ADC 电压的函数，输入为引脚号，输出为保留两位小数的 float。”'
+          },
+          {
+            id: 's2_q4',
+            type: '判断题',
+            question: '判断正误：只要 AI 生成的代码在第一次运行时没有报错，就说明该代码在长时间无人值守的硬件采集场景下也是完全可靠的，无需测试异常边界。',
+            options: [
+              'A. 正确，AI 生成的代码默认包含所有工业级容错',
+              'B. 错误，AI 常忽略传感器掉线、Wi-Fi 闪断、除零错误或内存泄漏等边界情况，必须针对性设计异常测试'
+            ],
+            answer: 1,
+            explanation: 'AI 倾向于生成“理想路径（Happy Path）”代码。在真实物理环境中，传感器接触不良返回 None 或 0 是常态，必须主动要求 AI 补充容错与看门狗保护。',
+            aiTip: '向 AI 提问技巧：“请作为代码审计专家，指出我这段数据采集代码在传感器断开、数据突变或网络超时情况下可能崩溃的隐患。”'
+          }
+        ]
+      },
+      {
+        id: 'stage3',
+        shortTitle: '阶段三',
+        title: 'ESP32 开发板入门与传感器交互',
+        duration: '第 3 周（预计 8~10 小时）',
+        badgeName: '嵌入式硬件探索者徽章',
+        coreGoal: '理解 ESP32 引脚功能与基础电路安全规范，完成 MicroPython 固件烧录，实现 LED 控制、数字/模拟传感器数据读取，并借助 AI 编写阈值报警逻辑。',
+        references: [
+          { label: '教程：Random Nerd Tutorials - ESP32 MicroPython 系列', tag: '实战指南' },
+          { label: '硬件：ESP32-S3 / ESP32-WROOM 开发板 + 面包板套件', tag: '实验器材' },
+          { label: '安全红线：确认 3.3V 逻辑电平，严禁电源正负极反接或直连 5V 到 GPIO', tag: '防烧毁必读' }
+        ],
+        tasks: [
+          {
+            id: 's3_t1',
+            title: '认识 ESP32 引脚图与面包板导通规则',
+            detail: '查阅所用 ESP32 开发板 Pinout 引脚图，区分 3V3、5V(VIN)、GND、普通 GPIO、ADC 模拟输入引脚以及 I2C（SDA/SCL）引脚。'
+          },
+          {
+            id: 's3_t2',
+            title: '烧录 MicroPython 固件并点亮板载 LED',
+            detail: '使用 esptool 或 Thonny IDE 烧录 MicroPython 固件，编写控制 GPIO 输出高低电平的闪烁（Blink）程序验证通信链路。'
+          },
+          {
+            id: 's3_t3',
+            title: '连接传感器并实现串口实时数据打印',
+            detail: '在面包板上连接温湿度传感器（如 DHT11/DHT22）或电位器/光敏电阻（ADC），每秒读取一次真实物理量并在终端打印。'
+          },
+          {
+            id: 's3_t4',
+            title: 'AI 辅助编写阈值报警与状态指示逻辑',
+            detail: '让 AI 编写“当温度超过 30°C 或数值异常时，触发 LED 快闪/蜂鸣器报警，恢复正常后自动解除”的状态机代码。'
+          }
+        ],
+        quizzes: [
+          {
+            id: 's3_q1',
+            type: '单选题',
+            question: '在面包板上点亮一颗外接普通 LED 发光二极管时，为什么通常需要串联一颗 220Ω ~ 1kΩ 的电阻？',
+            options: [
+              'A. 为了把直流电变成交流电',
+              'B. 限制回路电流，防止过大的电流烧毁 LED 灯珠或损坏 ESP32 的 GPIO 引脚',
+              'C. 为了提高无线 Wi-Fi 信号强度',
+              'D. 电阻只是为了方便插在面包板上，没有任何电气作用'
+            ],
+            answer: 1,
+            explanation: 'ESP32 单个 GPIO 引脚的最大输出电流有限（通常建议不超过 12mA~20mA），LED 导通后内阻极小，不加限流电阻会导致电流过载烧毁端口或 LED。',
+            aiTip: '向 AI 提问技巧：“我使用 3.3V 的 ESP32 GPIO 驱动一颗正向压降 2.0V 的红色 LED，请帮我计算合适的限流电阻阻值。”'
+          },
+          {
+            id: 's3_q2',
+            type: '单选题',
+            question: '当你需要读取模拟传感器（如光敏电阻分压模块、土壤湿度模拟输出、pH 传感器模拟信号）的连续变化电压时，应连接到 ESP32 的哪类引脚？',
+            options: [
+              'A. 仅支持数字输出的引脚',
+              'B. 支持 ADC（模数转换器）功能的引脚',
+              'C. 3V3 电源输出引脚',
+              'D. EN（复位）引脚'
+            ],
+            answer: 1,
+            explanation: 'ADC（Analog-to-Digital Converter）能将 0~3.3V 的连续模拟电压转换为数字量（如 12 位精度下为 0~4095），是读取连续物理量传感器的核心接口。',
+            aiTip: '向 AI 提问技巧：“请给出 ESP32 MicroPython 中使用 machine.ADC 读取引脚 34 电压值并转换为实际伏特数（0~3.3V）的代码。”'
+          },
+          {
+            id: 's3_q3',
+            type: '单选题',
+            question: '使用 I2C 总线连接 OLED 显示屏或高精度温湿度传感器（如 SHT30/BME280）时，除了电源 VCC 和地线 GND 外，还需要连接哪两根信号线？',
+            options: [
+              'A. TX 和 RX',
+              'B. SDA（数据线）和 SCL（时钟线）',
+              'C. MOSI 和 MISO',
+              'D. D+ 和 D-'
+            ],
+            answer: 1,
+            explanation: 'I2C 是一种两线制串行通信协议，通过 SDA 传输数据、SCL 同步时钟信号，支持在同一总线上挂载多个不同地址的传感器。',
+            aiTip: '向 AI 提问技巧：“请帮我写一段 MicroPython 代码，使用 machine.SoftI2C 扫描总线上挂载的所有 I2C 设备地址并打印十六进制结果。”'
+          },
+          {
+            id: 's3_q4',
+            type: '单选题',
+            question: '以下关于 ESP32 硬件接线防烧毁的操作规范中，哪一项是完全正确的？',
+            options: [
+              'A. 带电插拔杜邦线，线头掉落碰到开发板背面金属焊点也没关系',
+              'B. 将 5V 电源直接接入标有 3V3 或普通 GPIO 的引脚',
+              'C. 接线前先断开 USB 供电，核对电源正负极（3V3/5V 与 GND 严禁短接），确认所有传感器与主控共地（GND 相连）后再通电',
+              'D. 传感器工作异常时，直接用手触摸芯片表面判断供电电压'
+            ],
+            answer: 2,
+            explanation: '断电接线、核对极性、避免 3V3 与 GND 短路、确保不同模块之间共地（Common Ground），是硬件实验最基本且最重要的安全铁律。',
+            aiTip: '向 AI 提问技巧：“我准备把 ESP32-S3 与 [传感器型号] 连接，传感器工作电压为 5V，请问它的信号输出引脚能否直接连 ESP32 GPIO？是否需要电平转换？”'
+          }
+        ]
+      },
+      {
+        id: 'stage4',
+        shortTitle: '阶段四',
+        title: '物联网闭环与 AI 驱动的软硬协同项目',
+        duration: '第 4 周（预计 8~10 小时）',
+        badgeName: '全栈物联网通关大师徽章',
+        coreGoal: '打通“物理环境采集 -> Wi-Fi 无线传输 -> 后端数据接收存储 -> 实时可视化展示”的端到端系统闭环，掌握分层排查软硬件联调故障的工程方法。',
+        references: [
+          { label: '通信协议：HTTP POST (JSON) 或轻量级 MQTT 协议', tag: '数据上云' },
+          { label: '后端接收：Python FastAPI / Flask 轻量接收端脚本', tag: '服务端' },
+          { label: '系统联调法：分段隔离测试（先测本地串口 -> 再测网络发包 -> 最后测前端展示）', tag: '排错方法论' }
+        ],
+        tasks: [
+          {
+            id: 's4_t1',
+            title: '编写带断线自动重连的 ESP32 Wi-Fi 模块',
+            detail: '使用 MicroPython 的 network.WLAN 连接本地路由器，加入超时检测与断线自动重连逻辑，确保设备长期稳定在线。'
+          },
+          {
+            id: 's4_t2',
+            title: '搭建电脑端 Python 数据接收接口',
+            detail: '在 AI 辅助下用 Python 编写一个简易 HTTP 服务，接收 ESP32 发来的 JSON 格式传感器数据并追加保存到本地 CSV 文件。'
+          },
+          {
+            id: 's4_t3',
+            title: '实现 ESP32 定时打包发送 JSON 数据',
+            detail: '在 ESP32 端使用 urequests 库，每隔 5 秒将采集到的传感器数值封装为 JSON 发送至电脑局域网 IP 端口。'
+          },
+          {
+            id: 's4_t4',
+            title: '完成端到端联调与简易波形看板展示',
+            detail: '运行全链路测试，验证传感器数值变化能实时反映在电脑端记录与网页折线图中，整理项目 README 文档。'
+          }
+        ],
+        quizzes: [
+          {
+            id: 's4_q1',
+            type: '单选题',
+            question: '在部署到真实环境的 ESP32 物联网节点中，为什么必须在主循环中加入 Wi-Fi 状态检查与自动重连逻辑？',
+            options: [
+              'A. 因为路由器重启、信号波动或 DHCP 租期到期都可能导致连接断开，若无重连机制设备将永久离线',
+              'B. 因为不加循环重连，ESP32 就无法读取传感器引脚',
+              'C. 自动重连可以降低传感器本身的物理测量误差',
+              'D. MicroPython 规定必须每 1 秒断开一次 Wi-Fi'
+            ],
+            answer: 0,
+            explanation: '无线网络环境天然存在波动。通过在发送数据前检查 wlan.isconnected() 并在断开时触发非阻塞重连，是保障无人值守设备稳定性的必备设计。',
+            aiTip: '向 AI 提问技巧：“请帮我写一个 ESP32 MicroPython 的 Wi-Fi 连接管理类，支持开机连接超时退出以及主循环中检测到断线后的自动重连。”'
+          },
+          {
+            id: 's4_q2',
+            type: '单选题',
+            question: 'ESP32 通过 HTTP POST 向电脑端 Python 服务器发送传感器数据时，服务器返回状态码 200（或 201）表示什么？如果返回 404 或连接超时，最常见的原因是什么？',
+            options: [
+              'A. 200 表示发送失败；超时说明传感器损坏',
+              'B. 200 表示请求成功处理；连接超时通常是因为电脑与 ESP32 不在同一局域网、IP 地址填错或电脑防火墙拦截了端口',
+              'C. 200 表示 Wi-Fi 密码错误；404 表示电池电量不足',
+              'D. HTTP 状态码与网络通信无关'
+            ],
+            answer: 1,
+            explanation: 'HTTP 200 OK 代表通信成功。初学者联调时最常遇到超时（ETIMEDOUT），80% 是因为电脑防火墙阻挡了入站端口或代码里误写了 127.0.0.1（ESP32 访问 127.0.0.1 会指向它自己而非电脑）。',
+            aiTip: '向 AI 提问技巧：“我的 ESP32 请求电脑本地运行的 Python Flask 接口报 OSError: [Errno 113] EHOSTUNREACH，请列出从网络层到防火墙的排查清单。”'
+          },
+          {
+            id: 's4_q3',
+            type: '单选题',
+            question: '在软硬件端到端联调时，发现网页端没有收到最新数据。以下哪种排查顺序最符合工程上的“二分隔离法”？',
+            options: [
+              'A. 直接重新购买一块新的开发板',
+              'B. 先看 ESP32 串口日志确认传感器读数与 Wi-Fi 发送状态 -> 再用工具/日志看电脑服务端是否收到 POST 请求 -> 最后检查网页前端渲染逻辑',
+              'C. 同时修改开发板代码、服务器代码和前端网页代码，然后一起运行',
+              'D. 只检查网页 CSS 样式表'
+            ],
+            answer: 1,
+            explanation: '分层隔离排查能快速锁定故障处于“感知层（传感器）”、“传输层（网络/接口）”还是“展示层（前端）”，避免盲目修改引入新 Bug。',
+            aiTip: '向 AI 提问技巧：“请教我如何用 curl 命令或 Python 脚本模拟 ESP32 发送一条测试 JSON 到我的本地服务器，以独立验证后端接口是否正常。”'
+          },
+          {
+            id: 's4_q4',
+            type: '单选题',
+            question: '针对环境温湿度监控（变化较缓慢）与电池供电场景，以下关于采样与上传频率的设计哪项更合理？',
+            options: [
+              'A. 每 1 毫秒采集并发送一次 HTTP 请求，以追求极致实时性',
+              'B. 根据物理量变化速率设定合理周期（如每 10~30 秒采集一次，或采用本地缓存批量上报/深睡唤醒机制），兼顾功耗与网络负载',
+              'C. 采样频率越快，传感器寿命越长',
+              'D. 每次发送数据前都重新烧录一次固件'
+            ],
+            answer: 1,
+            explanation: '环境温度变化缓慢，高频发包不仅浪费电量，还会造成服务器 I/O 阻塞和传感器自发热影响精度。合理匹配采样周期是嵌入式系统设计的重要指标。',
+            aiTip: '向 AI 提问技巧：“请帮我优化这段 ESP32 代码：每 5 秒采样一次温度，连续采集 6 次求平均值后，每 30 秒通过 HTTP 打包上报一次。”'
+          }
+        ]
+      }
+    ];
+
+    const AI_PROMPT_TEMPLATES = [
+      {
+        id: 'tpl_hardware',
+        title: '1. 硬件引脚与驱动代码生成模板',
+        badge: 'ESP32 / 传感器',
+        desc: '用于让 AI 准确生成指定开发板与传感器型号的可运行代码，避免 API 幻觉。',
+        content: `你是一位资深嵌入式与物联网开发工程师。请帮我编写可直接在开发板上运行的代码。
+
+【硬件与环境参数】
+- 主控开发板：[例如：ESP32-S3 / ESP32-WROOM]
+- 固件与语言：[例如：MicroPython v1.22 / Arduino C++]
+- 传感器型号：[例如：DHT22 温湿度传感器 / 模拟电压传感器]
+- 物理接线关系：[例如：VCC接3V3，GND接GND，DATA接GPIO 4]
+
+【功能需求】
+1. 初始化传感器并每隔 [2] 秒读取一次数据。
+2. 对读取失败（如返回 None 或超时）进行 try-except 异常捕获，防止程序崩溃。
+3. 当数值超过阈值 [30.0] 时，触发板载 LED（GPIO [2]）闪烁报警。
+
+【输出要求】
+- 提供完整单文件代码，附带清晰的中文逐行注释。
+- 代码末尾简要说明接线注意事项（如是否需要上拉电阻或 3.3V/5V 电平提醒）。`
+      },
+      {
+        id: 'tpl_debug',
+        title: '2. 报错信息精准诊断模板',
+        badge: '排错闭环',
+        desc: '遇到代码报错或硬件无响应时，一键套用此模板让 AI 定位根因并给出最小修改方案。',
+        content: `我在运行程序时遇到了错误，请帮我分析根本原因并提供最小化修复方案。
+
+【运行环境】
+- 硬件/系统：[例如：Windows 11 + Python 3.11 / ESP32 MicroPython]
+- 我原本想实现的功能：[简述预期效果]
+
+【完整报错信息（Traceback / 串口输出）】
+\`\`\`text
+[在此粘贴完整的终端报错堆栈]
+\`\`\`
+
+【相关代码片段】
+\`\`\`python
+[在此粘贴出错函数及上下文代码]
+\`\`\`
+
+【回答要求】
+1. 用通俗易懂的语言解释为什么会发生这个错误（根本原因）。
+2. 仅给出需要修改的代码部分（保持其他正常功能不变）。
+3. 告诉我今后如何通过防御性编程避免同类错误。`
+      },
+      {
+        id: 'tpl_data',
+        title: '3. 实验数据清洗与统计分析模板',
+        badge: 'Python 数据处理',
+        desc: '快速编写处理 CSV / Excel 实验日志、过滤噪点并计算核心指标的 Python 脚本。',
+        content: `请帮我编写一个健壮的 Python 数据处理脚本，用于分析实验室采集的传感器日志。
+
+【输入文件说明】
+- 文件路径与格式：[例如：./data/sensor_log.csv，UTF-8编码]
+- 列名结构：[例如：timestamp, temperature, voltage]
+- 可能存在的脏数据：[例如：表头行、空行、传感器掉线导致的 NaN 或 -999 异常值]
+
+【处理逻辑要求】
+1. 安全读取文件，自动跳过表头和无法转换为数字的异常行。
+2. 过滤掉超出合理物理范围的噪点（例如温度不在 -20~80 之间的数据）。
+3. 计算有效数据的：样本总数、平均值、最大值、最小值及标准差。
+4. 将清洗后的干净数据导出为 cleaned_data.csv，并在终端打印统计摘要。
+
+【约束条件】
+- 优先使用 Python 标准库（csv, statistics, math），无需安装庞大第三方依赖。
+- 包含完善的 try-except 文件异常处理与中文注释。`
+      },
+      {
+        id: 'tpl_refactor',
+        title: '4. 代码重构、注释与防崩审计模板',
+        badge: '代码质量提升',
+        desc: '将初步跑通的“草稿代码”升级为结构清晰、具备断线重连和异常保护的可靠代码。',
+        content: `下面是我初步跑通的代码草稿，请作为代码审计与重构专家帮我优化它，使其达到可长期稳定运行的标准。
+
+【待优化代码】
+\`\`\`python
+[在此粘贴你的代码]
+\`\`\`
+
+【优化目标】
+1. 稳定性增强：检查是否存在网络断开卡死、文件未关闭、除零错误或内存泄漏隐患，补充容错逻辑。
+2. 可读性提升：拆分过长的逻辑为职责单一的函数，添加规范的中文文档字符串（Docstring）与关键步骤注释。
+3. 边界测试：在代码末尾附上 3 个模拟异常输入的测试用例，验证重构后代码的鲁棒性。`
+      }
+    ];
+
+    // =========================================================================
+    // 2. 状态管理与 localStorage 持久化
+    // =========================================================================
+    const STORAGE_KEY = 'ai_hw_lab_progress_v1';
+
+    const DEFAULT_STATE = {
+      activeTab: 'stage1', // 'stage1' | 'stage2' | 'stage3' | 'stage4' | 'review'
+      subTab: 'tasks',     // 'tasks' | 'quiz'
+      completedTasks: {},  // { taskId: true }
+      quizAnswers: {},     // { questionId: selectedOptionIndex }
+      quizSubmitted: {},   // { stageId: true }
+      wrongBook: [],       // [ { questionId, stageId, wrongAnswer, timestamp } ]
+      notes: {             // { stageId: string }
+        stage1: '',
+        stage2: '',
+        stage3: '',
+        stage4: ''
+      }
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          completedTasks: parsed.completedTasks || {},
+          quizAnswers: parsed.quizAnswers || {},
+          quizSubmitted: parsed.quizSubmitted || {},
+          wrongBook: Array.isArray(parsed.wrongBook) ? parsed.wrongBook : [],
+          notes: { ...DEFAULT_STATE.notes, ...(parsed.notes || {}) }
+        };
+      } catch (e) {
+        console.error('读取本地存储失败，使用默认状态:', e);
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('保存本地存储失败:', e);
+        showToast('本地存储空间不足，部分记录可能无法保存', 'error');
+      }
+      updateGlobalHeaderStats();
+    }
+
+    // =========================================================================
+    // 3. 统计计算辅助函数
+    // =========================================================================
+    function getStageStats(stage) {
+      const totalTasks = stage.tasks.length;
+      const doneTasks = stage.tasks.filter(t => appState.completedTasks[t.id]).length;
+
+      const isQuizSubmitted = !!appState.quizSubmitted[stage.id];
+      const totalQuestions = stage.quizzes.length;
+      let correctCount = 0;
+      stage.quizzes.forEach(q => {
+        if (appState.quizAnswers[q.id] === q.answer) {
+          correctCount++;
+        }
+      });
+      const score = isQuizSubmitted ? Math.round((correctCount / totalQuestions) * 100) : null;
+      const badgeUnlocked = score !== null && score >= 75;
+
+      return {
+        totalTasks,
+        doneTasks,
+        isQuizSubmitted,
+        totalQuestions,
+        correctCount,
+        score,
+        badgeUnlocked
+      };
+    }
+
+    function updateGlobalHeaderStats() {
+      let allTasks = 0;
+      let allDoneTasks = 0;
+      let submittedScores = [];
+      let unlockedBadges = 0;
+
+      COURSE_STAGES.forEach(stage => {
+        const st = getStageStats(stage);
+        allTasks += st.totalTasks;
+        allDoneTasks += st.doneTasks;
+        if (st.score !== null) {
+          submittedScores.push(st.score);
+        }
+        if (st.badgeUnlocked) {
+          unlockedBadges++;
+        }
+      });
+
+      // 总进度计算：实操任务占 60%，阶段通关徽章占 40%
+      const taskRatio = allTasks > 0 ? (allDoneTasks / allTasks) : 0;
+      const badgeRatio = COURSE_STAGES.length > 0 ? (unlockedBadges / COURSE_STAGES.length) : 0;
+      const overallPercent = Math.round((taskRatio * 0.6 + badgeRatio * 0.4) * 100);
+
+      const progressTextEl = document.getElementById('global-progress-text');
+      const progressBarEl = document.getElementById('global-progress-bar');
+      const mobileBarEl = document.getElementById('mobile-progress-bar');
+      const tasksCountEl = document.getElementById('global-tasks-count');
+      const avgScoreEl = document.getElementById('global-avg-score');
+
+      if (progressTextEl) progressTextEl.textContent = `${overallPercent}%`;
+      if (progressBarEl) progressBarEl.style.width = `${overallPercent}%`;
+      if (mobileBarEl) mobileBarEl.style.width = `${overallPercent}%`;
+      if (tasksCountEl) tasksCountEl.textContent = `${allDoneTasks}/${allTasks}`;
+
+      if (avgScoreEl) {
+        if (submittedScores.length === 0) {
+          avgScoreEl.textContent = '--';
+        } else {
+          const avg = Math.round(submittedScores.reduce((a, b) => a + b, 0) / submittedScores.length);
+          avgScoreEl.textContent = `${avg} 分`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. 导航渲染与主内容视图渲染
+    // =========================================================================
+    function renderSidebar() {
+      const navEl = document.getElementById('sidebar-nav');
+      if (!navEl) return;
+
+      let html = '';
+
+      COURSE_STAGES.forEach((stage, idx) => {
+        const st = getStageStats(stage);
+        const isActive = appState.activeTab === stage.id;
+        const allTasksDone = st.doneTasks === st.totalTasks;
+
+        html += `
+          <button onclick="switchMainTab('${stage.id}')"
+            class="tab-transition group flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-xl text-left shrink-0 lg:w-full cursor-pointer border
+            ${isActive
+              ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+              : 'bg-white hover:bg-slate-50 text-slate-700 border-transparent hover:border-slate-200/80'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0
+                ${isActive
+                  ? 'bg-teal-500 text-white'
+                  : (st.badgeUnlocked ? 'bg-teal-100 text-teal-700' : 'bg-slate-100 text-slate-600')}">
+                ${st.badgeUnlocked ? '✓' : idx + 1}
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate ${isActive ? 'text-white' : 'text-slate-900'}">
+                  ${stage.shortTitle} · ${stage.title.split('与')[0]}
+                </div>
+                <div class="text-[11px] truncate ${isActive ? 'text-slate-300' : 'text-slate-400'}">
+                  任务 ${st.doneTasks}/${st.totalTasks} · ${st.score !== null ? `测验 ${st.score}分` : '待测验'}
+                </div>
+              </div>
+            </div>
+            ${st.badgeUnlocked
+              ? `<span class="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${isActive ? 'bg-teal-500/20 text-teal-300' : 'bg-teal-50 text-teal-700'}">已通关</span>`
+              : (allTasksDone ? `<span class="hidden lg:inline-block w-2 h-2 rounded-full bg-blue-500" title="任务已完成，可进行测验"></span>` : '')
+            }
+          </button>
+        `;
+      });
+
+      // 分隔线
+      html += `<div class="hidden lg:block my-1.5 border-t border-slate-100"></div>`;
+
+      // 第 5 个导航项：错题本与 AI 提示词速查库
+      const isReviewActive = appState.activeTab === 'review';
+      const wrongCount = appState.wrongBook.length;
+
+      html += `
+        <button onclick="switchMainTab('review')"
+          class="tab-transition flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-xl text-left shrink-0 lg:w-full cursor-pointer border
+          ${isReviewActive
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : 'bg-white hover:bg-slate-50 text-slate-700 border-transparent hover:border-slate-200/80'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0
+              ${isReviewActive ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-600'}">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate ${isReviewActive ? 'text-white' : 'text-slate-900'}">
+                错题本与 AI 速查库
+              </div>
+              <div class="text-[11px] truncate ${isReviewActive ? 'text-slate-300' : 'text-slate-400'}">
+                错题巩固 · 提示词模板
+              </div>
+            </div>
+          </div>
+          ${wrongCount > 0
+            ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isReviewActive ? 'bg-amber-500 text-white' : 'bg-rose-100 text-rose-700'}">${wrongCount}</span>`
+            : ''}
+        </button>
+      `;
+
+      navEl.innerHTML = html;
+    }
+
+    function renderMainContent() {
+      const mainEl = document.getElementById('main-content');
+      if (!mainEl) return;
+
+      if (appState.activeTab === 'review') {
+        renderReviewAndPromptsView(mainEl);
+        return;
+      }
+
+      const stage = COURSE_STAGES.find(s => s.id === appState.activeTab) || COURSE_STAGES[0];
+      const st = getStageStats(stage);
+
+      mainEl.innerHTML = `
+        <!-- 阶段概览头部卡片 -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-200/60">
+                  ${stage.shortTitle}
+                </span>
+                <span class="text-xs text-slate-500 flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  ${stage.duration}
+                </span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">${stage.title}</h2>
+            </div>
+
+            <!-- 通关勋章状态 -->
+            <div class="shrink-0">
+              ${st.badgeUnlocked
+                ? `<div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200 text-teal-800 shadow-2xs">
+                    <span class="w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold">★</span>
+                    <div>
+                      <div class="text-xs font-bold">已解锁：${stage.badgeName}</div>
+                      <div class="text-[11px] text-teal-600">测验得分 ${st.score} 分（≥75分通关）</div>
+                    </div>
+                  </div>`
+                : `<div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-500">
+                    <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-bold">☆</span>
+                    <div>
+                      <div class="text-xs font-semibold text-slate-700">待解锁：${stage.badgeName}</div>
+                      <div class="text-[11px] text-slate-400">测验达到 75 分即可点亮勋章</div>
+                    </div>
+                  </div>`
+              }
+            </div>
+          </div>
+
+          <!-- 核心目标说明 -->
+          <div class="mt-4 p-4 rounded-xl bg-slate-50/90 border border-slate-200/60">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">阶段核心目标</div>
+            <p class="text-sm text-slate-700 leading-relaxed">${stage.coreGoal}</p>
+          </div>
+
+          <!-- 推荐参考资料提示 -->
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500 mr-1">参考提示：</span>
+            ${stage.references.map(ref => `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs text-slate-600">
+                <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-medium text-[11px]">${ref.tag}</span>
+                <span>${ref.label}</span>
+              </span>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- 核心切换标签栏：【阶段目标与实战清单】 vs 【阶段通关测验】 -->
+        <div class="flex items-center justify-between gap-4 border-b border-slate-200 pb-1">
+          <div class="flex items-center gap-2">
+            <button onclick="switchSubTab('tasks')"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer
+              ${appState.subTab === 'tasks'
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'text-slate-600 hover:bg-white hover:text-slate-900'}">
+              <svg class="w-4 h-4 ${appState.subTab === 'tasks' ? 'text-teal-400' : 'text-slate-400'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+              </svg>
+              <span>阶段目标与实战清单</span>
+              <span class="px-1.5 py-0.5 rounded-full text-xs ${appState.subTab === 'tasks' ? 'bg-white/20 text-white' : 'bg-slate-200/70 text-slate-700'}">
+                ${st.doneTasks}/${st.totalTasks}
+              </span>
+            </button>
+
+            <button onclick="switchSubTab('quiz')"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer
+              ${appState.subTab === 'quiz'
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'text-slate-600 hover:bg-white hover:text-slate-900'}">
+              <svg class="w-4 h-4 ${appState.subTab === 'quiz' ? 'text-teal-400' : 'text-slate-400'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <span>阶段通关测验</span>
+              ${st.score !== null
+                ? `<span class="px-1.5 py-0.5 rounded-full text-xs ${st.badgeUnlocked ? 'bg-teal-500 text-white' : 'bg-amber-500 text-white'}">${st.score}分</span>`
+                : `<span class="px-1.5 py-0.5 rounded-full text-xs ${appState.subTab === 'quiz' ? 'bg-white/20 text-white' : 'bg-slate-200/70 text-slate-700'}">${st.totalQuestions}题</span>`
+              }
+            </button>
+          </div>
+        </div>
+
+        <!-- 子标签页具体内容 -->
+        <div>
+          ${appState.subTab === 'tasks' ? renderTasksAndNotesSection(stage, st) : renderQuizSection(stage, st)}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. 子视图 A：阶段实战任务清单 + 个人实验笔记
+    // =========================================================================
+    function renderTasksAndNotesSection(stage, st) {
+      const percent = Math.round((st.doneTasks / st.totalTasks) * 100);
+
+      return `
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <!-- 左侧 2 列：可勾选实操任务列表 -->
+          <div class="xl:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">实操任务打卡清单</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">每完成一项动手实验后勾选确认，进度将自动保存</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-sm font-bold text-teal-700">${percent}%</span>
+                  <div class="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                    <div class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: ${percent}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                ${stage.tasks.map((task, idx) => {
+                  const checked = !!appState.completedTasks[task.id];
+                  return `
+                    <label for="${task.id}"
+                      class="group flex items-start gap-3.5 p-4 rounded-xl border transition cursor-pointer select-none
+                      ${checked
+                        ? 'bg-teal-50/40 border-teal-200/80'
+                        : 'bg-white hover:bg-slate-50/80 border-slate-200/80'}">
+                      <div class="pt-0.5">
+                        <input id="${task.id}" type="checkbox" ${checked ? 'checked' : ''}
+                          onchange="toggleTask('${task.id}')"
+                          class="w-5 h-5 rounded-md border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer" />
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-mono font-semibold ${checked ? 'text-teal-600' : 'text-slate-400'}">STEP 0${idx + 1}</span>
+                          <span class="text-sm font-semibold transition ${checked ? 'line-through text-slate-400' : 'text-slate-900'}">
+                            ${task.title}
+                          </span>
+                        </div>
+                        <p class="mt-1 text-xs leading-relaxed ${checked ? 'text-slate-400' : 'text-slate-600'}">
+                          ${task.detail}
+                        </p>
+                      </div>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 底部引导去测验 -->
+            <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs text-slate-500">
+                ${st.doneTasks === st.totalTasks
+                  ? '🎉 本阶段实操任务已全部完成！建议立即进行通关测验检验掌握度。'
+                  : '完成实操练习后，可前往测验板块检验核心概念。'}
+              </div>
+              <button onclick="switchSubTab('quiz')"
+                class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
+                <span>进入阶段通关测验</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 右侧 1 列：阶段专属实验笔记 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+                <h3 class="text-base font-bold text-slate-900">阶段实验笔记</h3>
+              </div>
+              <span id="note-save-status" class="text-[11px] text-slate-400">自动保存</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-3 leading-relaxed">
+              记录你的硬件引脚定义、传感器校准参数、踩坑排查心得或常用命令：
+            </p>
+            <textarea
+              id="stage-note-input"
+              oninput="handleNoteInput('${stage.id}', this.value)"
+              placeholder="例如：&#10;- ESP32 板载 LED 引脚为 GPIO 2&#10;- DHT11 数据线接 GPIO 4，需注意波特率设为 115200&#10;- 遇到权限报错时需关闭占用串口的其他终端..."
+              class="flex-1 min-h-[220px] w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-xs sm:text-sm text-slate-700 leading-relaxed outline-none resize-y transition"
+            >${escapeHtml(appState.notes[stage.id] || '')}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. 子视图 B：阶段交互式通关测验
+    // =========================================================================
+    function renderQuizSection(stage, st) {
+      const isSubmitted = st.isQuizSubmitted;
+      const answeredCount = stage.quizzes.filter(q => appState.quizAnswers[q.id] !== undefined).length;
+
+      return `
+        <div class="space-y-5">
+          <!-- 测验结果横幅（提交后显示） -->
+          ${isSubmitted ? `
+            <div class="rounded-2xl p-5 sm:p-6 border ${st.badgeUnlocked
+              ? 'bg-gradient-to-r from-teal-50 via-emerald-50 to-white border-teal-200'
+              : 'bg-gradient-to-r from-amber-50 via-orange-50 to-white border-amber-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start sm:items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl flex flex-col items-center justify-center shrink-0 font-bold shadow-xs
+                  ${st.badgeUnlocked ? 'bg-teal-600 text-white' : 'bg-amber-500 text-white'}">
+                  <span class="text-lg leading-none">${st.score}</span>
+                  <span class="text-[10px] opacity-90 mt-0.5">分</span>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                      ${st.badgeUnlocked ? '恭喜！成功解锁阶段通关勋章' : '差一点就通关了（≥75分解锁勋章）'}
+                    </h3>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                    共 ${st.totalQuestions} 题，答对 <strong class="text-slate-900">${st.correctCount}</strong> 题。
+                    ${st.badgeUnlocked
+                      ? '你已掌握本阶段核心要点，可以继续进入下一阶段实战！'
+                      : '建议仔细阅读下方解析与 AI 排错提示，或将错题加入错题本巩固后再试。'}
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <button onclick="resetStageQuiz('${stage.id}')"
+                  class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition cursor-pointer">
+                  重新测验
+                </button>
+              </div>
+            </div>
+          ` : `
+            <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm text-slate-600">
+                完成全部 <strong class="text-slate-900">${st.totalQuestions}</strong> 道实战题目并提交，得分 <strong class="text-teal-700">≥ 75 分</strong> 即可解锁「${stage.badgeName}」。
+              </div>
+              <div class="text-xs font-medium text-slate-500 shrink-0">
+                已作答：<span class="font-bold text-slate-900">${answeredCount}</span> / ${st.totalQuestions} 题
+              </div>
+            </div>
+          `}
+
+          <!-- 题目列表 -->
+          <div class="space-y-4">
+            ${stage.quizzes.map((q, qIdx) => {
+              const selectedIdx = appState.quizAnswers[q.id];
+              const isCorrect = selectedIdx === q.answer;
+              const isInWrongBook = appState.wrongBook.some(w => w.questionId === q.id);
+
+              return `
+                <article class="bg-white rounded-2xl border transition p-5 sm:p-6 shadow-xs
+                  ${isSubmitted
+                    ? (isCorrect ? 'border-teal-200/90' : 'border-rose-200/90')
+                    : 'border-slate-200/80'}">
+                  <!-- 题干头部 -->
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-bold">第 ${qIdx + 1} 题</span>
+                      <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-xs font-medium">${q.type}</span>
+                    </div>
+                    ${isSubmitted ? (
+                      isCorrect
+                        ? `<span class="inline-flex items-center gap-1 text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">✓ 回答正确</span>`
+                        : `<span class="inline-flex items-center gap-1 text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full">✕ 回答错误</span>`
+                    ) : ''}
+                  </div>
+
+                  <!-- 题干正文（支持多行代码展示） -->
+                  <div class="text-sm sm:text-[15px] font-medium text-slate-900 leading-relaxed whitespace-pre-line mb-4">${escapeHtml(q.question)}</div>
+
+                  <!-- 选项卡片 -->
+                  <div class="space-y-2.5">
+                    ${q.options.map((opt, optIdx) => {
+                      const isSelected = selectedIdx === optIdx;
+                      let optionStyle = 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700';
+
+                      if (!isSubmitted) {
+                        if (isSelected) {
+                          optionStyle = 'bg-blue-50/80 border-blue-500 text-blue-950 ring-1 ring-blue-500';
+                        }
+                      } else {
+                        if (optIdx === q.answer) {
+                          optionStyle = 'bg-teal-50/90 border-teal-500 text-teal-950 font-medium';
+                        } else if (isSelected && optIdx !== q.answer) {
+                          optionStyle = 'bg-rose-50/90 border-rose-400 text-rose-950';
+                        } else {
+                          optionStyle = 'bg-slate-50/60 border-slate-200/70 text-slate-400';
+                        }
+                      }
+
+                      return `
+                        <button type="button"
+                          ${isSubmitted ? 'disabled' : ''}
+                          onclick="selectQuizOption('${q.id}', ${optIdx})"
+                          class="w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition flex items-center justify-between gap-3 ${optionStyle} ${isSubmitted ? 'cursor-default' : 'cursor-pointer'}">
+                          <span class="leading-relaxed">${escapeHtml(opt)}</span>
+                          ${isSubmitted && optIdx === q.answer
+                            ? `<span class="shrink-0 text-xs font-bold text-teal-700">正确答案</span>`
+                            : (isSubmitted && isSelected && optIdx !== q.answer
+                              ? `<span class="shrink-0 text-xs font-bold text-rose-600">你的选择</span>`
+                              : '')}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <!-- 提交后的详细解析与 AI 提问实战技巧 -->
+                  ${isSubmitted ? `
+                    <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+                      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <span class="font-bold text-slate-900">原理解析：</span>${escapeHtml(q.explanation)}
+                      </div>
+
+                      <div class="p-3.5 rounded-xl bg-teal-50/60 border border-teal-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="text-xs text-teal-900 leading-relaxed">
+                          <span class="font-bold text-teal-800">💡 AI 协同排错技巧：</span>${escapeHtml(q.aiTip)}
+                        </div>
+                        ${!isCorrect ? `
+                          <button onclick="addToWrongBook('${stage.id}', '${q.id}')"
+                            ${isInWrongBook ? 'disabled' : ''}
+                            class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer
+                            ${isInWrongBook
+                              ? 'bg-slate-200 text-slate-500 cursor-default'
+                              : 'bg-rose-600 hover:bg-rose-700 text-white shadow-2xs'}">
+                            ${isInWrongBook ? '✓ 已在错题本中' : '+ 加入错题本'}
+                          </button>
+                        ` : ''}
+                      </div>
+                    </div>
+                  ` : ''}
+                </article>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 提交按钮栏 -->
+          ${!isSubmitted ? `
+            <div class="flex items-center justify-end gap-3 pt-2">
+              <button onclick="submitStageQuiz('${stage.id}')"
+                class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                提交本阶段测验并查看解析
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. 独立视图：错题本与 AI 提示词速查库
+    // =========================================================================
+    function renderReviewAndPromptsView(container) {
+      const wrongItems = appState.wrongBook.map(entry => {
+        const stage = COURSE_STAGES.find(s => s.id === entry.stageId);
+        const question = stage ? stage.quizzes.find(q => q.id === entry.questionId) : null;
+        return { entry, stage, question };
+      }).filter(item => item.stage && item.question);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- 顶部横幅 -->
+          <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs">
+            <h2 class="text-xl font-bold text-slate-900">错题巩固本 & AI 辅助编程提示词速查库</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              集中复盘测验中的薄弱知识点，并随时一键复制经过实战验证的硬件与数据处理 AI 提示词模板。
+            </p>
+          </section>
+
+          <!-- 错题本模块 -->
+          <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <h3 class="text-base font-bold text-slate-900">我的错题巩固本 (${wrongItems.length})</h3>
+              </div>
+              ${wrongItems.length > 0 ? `
+                <button onclick="clearWrongBook()" class="text-xs text-slate-500 hover:text-rose-600 font-medium cursor-pointer">
+                  清空错题本
+                </button>
+              ` : ''}
+            </div>
+
+            ${wrongItems.length === 0 ? `
+              <div class="py-10 text-center bg-slate-50/70 rounded-xl border border-dashed border-slate-200">
+                <div class="text-sm font-medium text-slate-600">当前错题本为空</div>
+                <p class="text-xs text-slate-400 mt-1">在各阶段测验提交后，可将做错的题目一键加入此处集中复习。</p>
+              </div>
+            ` : `
+              <div class="space-y-4">
+                ${wrongItems.map(({ entry, stage, question }) => `
+                  <div class="p-4 sm:p-5 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-semibold">
+                        ${stage.shortTitle} · ${question.type}
+                      </span>
+                      <button onclick="removeFromWrongBook('${question.id}')"
+                        class="text-xs text-teal-700 hover:text-teal-800 font-semibold bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                        ✓ 标记为已掌握并移除
+                      </button>
+                    </div>
+                    <div class="text-sm font-medium text-slate-900 whitespace-pre-line">${escapeHtml(question.question)}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200/70 text-rose-800">
+                        <span class="font-bold">曾选错误项：</span>${escapeHtml(question.options[entry.wrongAnswer] || '未记录')}
+                      </div>
+                      <div class="p-2.5 rounded-lg bg-teal-50 border border-teal-200/70 text-teal-800">
+                        <span class="font-bold">正确答案：</span>${escapeHtml(question.options[question.answer])}
+                      </div>
+                    </div>
+                    <div class="text-xs text-slate-600 leading-relaxed bg-white p-3 rounded-lg border border-slate-200/60">
+                      <strong class="text-slate-800">原理解析：</strong>${escapeHtml(question.explanation)}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- AI 提示词速查卡片网格 -->
+          <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs">
+            <div class="mb-4">
+              <h3 class="text-base font-bold text-slate-900">AI 编程高频提示词模板（一键复制）</h3>
+              <p class="text-xs text-slate-500 mt-0.5">针对硬件开发板驱动、报错诊断与 Python 实验数据分析优化</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${AI_PROMPT_TEMPLATES.map(tpl => `
+                <div class="rounded-xl border border-slate-200/90 bg-slate-50/50 p-4 flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <h4 class="text-sm font-bold text-slate-900">${tpl.title}</h4>
+                      <span class="px-2 py-0.5 rounded bg-teal-100/80 text-teal-800 text-[11px] font-semibold shrink-0">${tpl.badge}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">${tpl.desc}</p>
+                    <pre class="p-3 rounded-lg bg-slate-900 text-slate-100 font-mono text-[11px] leading-relaxed overflow-x-auto max-h-44 whitespace-pre-wrap">${escapeHtml(tpl.content)}</pre>
+                  </div>
+                  <button onclick="copyPromptTemplate('${tpl.id}')"
+                    class="w-full py-2 px-3 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                    </svg>
+                    <span>一键复制完整提示词</span>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. 交互事件处理器
+    // =========================================================================
+    function switchMainTab(tabId) {
+      appState.activeTab = tabId;
+      saveState();
+      renderSidebar();
+      renderMainContent();
+    }
+
+    function switchSubTab(subTab) {
+      appState.subTab = subTab;
+      saveState();
+      renderMainContent();
+    }
+
+    function toggleTask(taskId) {
+      if (appState.completedTasks[taskId]) {
+        delete appState.completedTasks[taskId];
+      } else {
+        appState.completedTasks[taskId] = true;
+        showToast('实操任务已打卡保存', 'success');
+      }
+      saveState();
+      renderSidebar();
+      renderMainContent();
+    }
+
+    let noteSaveTimer = null;
+    function handleNoteInput(stageId, text) {
+      appState.notes[stageId] = text;
+      const statusEl = document.getElementById('note-save-status');
+      if (statusEl) statusEl.textContent = '保存中...';
+
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => {
+        saveState();
+        if (statusEl) statusEl.textContent = '已自动保存 ✓';
+      }, 300);
+    }
+
+    function selectQuizOption(questionId, optionIdx) {
+      appState.quizAnswers[questionId] = optionIdx;
+      saveState();
+      renderMainContent();
+    }
+
+    function submitStageQuiz(stageId) {
+      const stage = COURSE_STAGES.find(s => s.id === stageId);
+      if (!stage) return;
+
+      const unanswered = stage.quizzes.filter(q => appState.quizAnswers[q.id] === undefined);
+      if (unanswered.length > 0) {
+        showToast(`还有 ${unanswered.length} 道题未选择答案，请全部作答后再提交`, 'warning');
+        return;
+      }
+
+      appState.quizSubmitted[stageId] = true;
+
+      // 自动将本轮做错的题目加入错题本（去重）
+      let wrongAdded = 0;
+      stage.quizzes.forEach(q => {
+        const chosen = appState.quizAnswers[q.id];
+        if (chosen !== q.answer) {
+          const exists = appState.wrongBook.some(item => item.questionId === q.id);
+          if (!exists) {
+            appState.wrongBook.push({
+              questionId: q.id,
+              stageId: stage.id,
+              wrongAnswer: chosen,
+              timestamp: Date.now()
+            });
+            wrongAdded++;
+          }
+        }
+      });
+
+      saveState();
+      renderSidebar();
+      renderMainContent();
+
+      const st = getStageStats(stage);
+      if (st.badgeUnlocked) {
+        showToast(`测验得分 ${st.score} 分！成功解锁「${stage.badgeName}」`, 'success');
+      } else {
+        showToast(`测验得分 ${st.score} 分${wrongAdded > 0 ? `，已自动收录 ${wrongAdded} 道错题` : ''}`, 'info');
+      }
+    }
+
+    function resetStageQuiz(stageId) {
+      const stage = COURSE_STAGES.find(s => s.id === stageId);
+      if (!stage) return;
+
+      delete appState.quizSubmitted[stageId];
+      stage.quizzes.forEach(q => {
+        delete appState.quizAnswers[q.id];
+      });
+
+      saveState();
+      renderSidebar();
+      renderMainContent();
+      showToast('已重置本阶段测验，可重新作答', 'info');
+    }
+
+    function addToWrongBook(stageId, questionId) {
+      const exists = appState.wrongBook.some(w => w.questionId === questionId);
+      if (exists) return;
+
+      appState.wrongBook.push({
+        questionId,
+        stageId,
+        wrongAnswer: appState.quizAnswers[questionId],
+        timestamp: Date.now()
+      });
+      saveState();
+      renderSidebar();
+      renderMainContent();
+      showToast('已加入错题本', 'success');
+    }
+
+    function removeFromWrongBook(questionId) {
+      appState.wrongBook = appState.wrongBook.filter(w => w.questionId !== questionId);
+      saveState();
+      renderSidebar();
+      renderMainContent();
+      showToast('已从错题本移除', 'success');
+    }
+
+    function clearWrongBook() {
+      appState.wrongBook = [];
+      saveState();
+      renderSidebar();
+      renderMainContent();
+      showToast('错题本已清空', 'info');
+    }
+
+    // =========================================================================
+    // 9. AI 提示词抽屉面板与剪贴板复制（兼容 iframe 环境）
+    // =========================================================================
+    function renderPromptDrawerList() {
+      const listEl = document.getElementById('prompt-drawer-list');
+      if (!listEl) return;
+
+      listEl.innerHTML = AI_PROMPT_TEMPLATES.map(tpl => `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">${tpl.title}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${tpl.desc}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 text-[11px] font-semibold shrink-0">${tpl.badge}</span>
+          </div>
+          <pre class="p-3.5 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap">${escapeHtml(tpl.content)}</pre>
+          <button onclick="copyPromptTemplate('${tpl.id}')"
+            class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+            </svg>
+            <span>一键复制此模板</span>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openPromptDrawer() {
+      renderPromptDrawerList();
+      const backdrop = document.getElementById('prompt-drawer-backdrop');
+      const drawer = document.getElementById('prompt-drawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closePromptDrawer() {
+      const backdrop = document.getElementById('prompt-drawer-backdrop');
+      const drawer = document.getElementById('prompt-drawer');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+      }, 300);
+    }
+
+    function copyPromptTemplate(templateId) {
+      const tpl = AI_PROMPT_TEMPLATES.find(t => t.id === templateId);
+      if (!tpl) return;
+
+      // 使用 textarea + document.execCommand('copy') 确保在各类嵌入环境下可靠复制
+      const textarea = document.createElement('textarea');
+      textarea.value = tpl.content;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+          showToast(`已复制「${tpl.title.replace(/^\d+\.\s*/, '')}」`, 'success');
+        } else {
+          showToast('复制失败，请手动选中文本复制', 'error');
+        }
+      } catch (err) {
+        showToast('复制异常，请手动选中文本复制', 'error');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // =========================================================================
+    // 10. 重置进度确认弹窗与 Toast 轻提示
+    // =========================================================================
+    function requestResetProgress() {
+      const modal = document.getElementById('custom-modal');
+      const titleEl = document.getElementById('modal-title');
+      const msgEl = document.getElementById('modal-message');
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+
+      titleEl.textContent = '重置全部学习进度？';
+      msgEl.textContent = '此操作将清空你所有的任务打卡记录、阶段测验成绩、通关勋章、错题本以及阶段实验笔记，且无法撤销。';
+
+      confirmBtn.onclick = function () {
+        localStorage.removeItem(STORAGE_KEY);
+        appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        saveState();
+        renderSidebar();
+        renderMainContent();
+        closeCustomModal();
+        showToast('所有学习进度已重置为初始状态', 'info');
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCustomModal() {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const colors = {
+        success: 'bg-slate-900 text-white border-teal-500/60',
+        warning: 'bg-amber-900 text-white border-amber-400/60',
+        error: 'bg-rose-900 text-white border-rose-400/60',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+
+      const dotColors = {
+        success: 'bg-teal-400',
+        warning: 'bg-amber-400',
+        error: 'bg-rose-400',
+        info: 'bg-blue-400'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl border shadow-lg text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full shrink-0 ${dotColors[type] || dotColors.info}"></span>
+        <span>${escapeHtml(message)}</span>
+      `;
+
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // 11. 初始化入口
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateGlobalHeaderStats();
+      renderSidebar();
+      renderMainContent();
+    });
+  </script>
 </body>
 </html>
